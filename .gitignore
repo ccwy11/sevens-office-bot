@@ -1,0 +1,42 @@
+# secrets
+.env
+*.json.key
+# Python
+.venv/
+venv/
+__pycache__/
+# runtime data: stays on the PC, never in git
+intake/receipts/
+intake/debug_receipts/
+intake/storage/
+intake/scanner_inbox/
+intake/logs/
+intake/STOP
+intake/data/
+sales/data/
+sales/logs/
+sales/profiles/
+invoices/data/
+invoices/logs/
+*.png
+.DS_Store
+
+old_reference/
+runtime/
+*.env
+*.log
+*.zip
+*.sqlite*
+.env.*
+!.env.example
+*.pyc
+*.jpg
+*.jpeg
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.bak
+*.pem
+*.key
+*.session
