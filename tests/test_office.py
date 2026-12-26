@@ -124,7 +124,9 @@ class Office(unittest.TestCase):
             self.assertEqual(ledger.upsert(row)[0]["sales"], "123")
             self.assertEqual(len(ledger.load()), 1)
 
-    @unittest.skipUnless(SAMPLES.exists(), "private historical files")
+    @unittest.skipUnless(
+        any(SAMPLES.glob("*/sales_backfill")), "private historical files"
+    )
     def test_eats(self):
         files = list(SAMPLES.glob("*/sales_backfill/*.xls"))
         self.assertEqual(len(files), 2)
@@ -138,7 +140,7 @@ class Office(unittest.TestCase):
             self.assertEqual(bool(eats.daily(self.root, r["start"])), r["daily"])
         self.assertEqual(len(list(self.root.rglob("*.json"))), 2)
 
-    @unittest.skipUnless(SAMPLES.exists(), "private historical files")
+    @unittest.skipUnless((SAMPLES / "keeta_test").is_dir(), "private historical files")
     def test_monthly(self):
         sample = SAMPLES / "keeta_test"
         for p in sample.glob("foodpanda_invoices/*/*"):

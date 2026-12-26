@@ -1,4 +1,4 @@
-# SEVENS Office Bot v1.0.0-rc.1 · 26 December 2026
+# SEVENS Office Bot v1.0.0-rc.2 · 26 December 2026
 
 **Private pilot.** The paired Telegram account can test the office PC with no database URL. Keep the old invoice poller stopped. Keep the office user signed in and the machine awake after SSH disconnects. See [operations and rollback](OFFICE_HANDOFF.md).
 

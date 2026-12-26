@@ -1,5 +1,5 @@
 {
-  "LAUNCH.md": "bf49d6c81658ad421c92e708607e8b3bcee1e812730e7cfe6f635e817152a8b5",
+  "LAUNCH.md": "89d59ee04a08e4f81cf0b559842253c5bcb6cdcfb6b17a39e4d90a38cee385b4",
   "OFFICE_HANDOFF.md": "7103aa4e3769fb5d232b613ce962f95c88479938fa9baed96dcb62be46e3f6ce",
   "README.md": "246e0fc15064472640a31485b27ccf2d1283b3533f75dd222c831f0e76b3d936",
   "intake/bot.py": "34fa9ac0218ba2afc9597f2ef2bd489c167cb6b2aa4244b3adea2271cc489731",
@@ -48,7 +48,7 @@
   "sales/run_night.py": "0baf3827215eca5421633c8c25649ee762405cb26b97a15d19df06dec6be39fa",
   "tests/test_delivery.py": "687e020f53126a2511d2e53dd25f45f466a6557fad261280e2a3c457ab3df07e",
   "tests/test_intake.py": "139b3f19311068bddd574d4c7fb23267d219aa06fb8d649e00e97cd31867c7e9",
-  "tests/test_office.py": "98054259c62dc1fe46f176c84e9f45f606622e6e4685653aff575db915fa3d3e",
+  "tests/test_office.py": "3e6fa93f1413482f9fd8b668306c9d6f6f3b3b6719e177f7df151db23da1b630",
   "tests/test_shortcuts.py": "705df75d4521305c7e063365b3f6f0d5e14b2584689f51bf7238b7e4f42cce9b",
   "tests/test_workflow.py": "66304e0bf63ec1c4814b545257f85cfa015113348556d6b7f49587deb54df5a8",
   "windows/check_all.bat": "8d4772e1e5cae8cae9f57f9a989215b31a6f9f3395b356a04d00312fdf2a976c",
