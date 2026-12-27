@@ -5,8 +5,9 @@ import os
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CallbackQueryHandler, MessageHandler, filters
 
-from config import BOT_CONFIG
+from config import BOT_CONFIG, PRODUCTION_BRANDS
 from database import persist_review
+from operations.alerts import intake_notice, receipt_notice
 from operations.jobs import RECEIPTS, lock
 from operations.receipts import receive, correct, records
 
@@ -19,9 +20,19 @@ def permitted(actor, brand):
 
 
 def submit(raw, actor, brand, retry=False):
-    with lock("receipt-write"):
-        r = receive(RECEIPTS, raw, actor, brand, retry)
-        return r, persist_review(r)
+    try:
+        with lock("receipt-write"):
+            r = receive(RECEIPTS, raw, actor, brand, retry)
+            result = persist_review(r)
+    except PermissionError:
+        raise
+    except Exception:
+        intake_notice(
+            brand, "Receipt save unconfirmed. Check intake logs before resending."
+        )
+        raise
+    receipt_notice(brand, result, r.get("alerts"))
+    return r, result
 
 
 def edit(actor, brand, key, field, value):
@@ -99,7 +110,7 @@ async def run_bots():
     apps = []
     for bot in BOT_CONFIG:
         brand = bot["brand"]
-        if brand not in ("sevens", "kuro_kare"):
+        if brand not in PRODUCTION_BRANDS:
             continue
         if not os.getenv("STAFF_" + brand.upper()):
             raise RuntimeError("No authorised staff configured for " + brand)
@@ -117,6 +128,7 @@ async def run_bots():
             await app.updater.start_polling(
                 allowed_updates=["message", "callback_query"]
             )
+        print("Production polling active:", len(apps), "brand bots", flush=True)
         from pathlib import Path
 
         while not (Path(__file__).resolve().parent / "STOP").exists():

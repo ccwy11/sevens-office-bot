@@ -60,6 +60,10 @@ def scan():
 
 def execute(job):
     with lock("portal" if job in ("sales", "monthly") else job):
+        if job in ("sales", "monthly"):
+            from sales.bot.resources import check_memory
+
+            check_memory()
         if job == "scan":
             scan()
         elif job == "sales":
@@ -67,9 +71,11 @@ def execute(job):
             if TEST:
                 cmd.extend(["--once", "--no-push"])
             subprocess.run(cmd, check=True, timeout=900 if TEST else 10800)
-            from sales.bot.ledger import load
+            from sales.bot.ledger import load, needs_push
 
             rows = [r for r in load() if r["date"] == date.today().isoformat()]
+            if not TEST and any(needs_push(r) for r in rows):
+                raise RuntimeError("Sales posting incomplete")
             if len(rows) != 4 or any(r["status"] not in ("ok", "manual") for r in rows):
                 raise RuntimeError("Some portal readings are missing or unconfirmed")
         elif job == "monthly":

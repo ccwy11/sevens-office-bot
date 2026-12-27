@@ -3,7 +3,7 @@ $ErrorActionPreference='Stop'
 Set-Location "$PSScriptRoot\.."
 & .\.venv\Scripts\python.exe -m operations.preflight --production
 if ($LASTEXITCODE) { throw 'Production configuration incomplete' }
-foreach ($name in @('SalesBot-Daily','SalesBot-TestNight','SalesBot-Monthly','gmail sales importer','Sevens-Test-gmail','Sevens-Test-late','Sevens-Test-summary','Sevens-Assistant-Test')) {
+foreach ($name in @('keetapanda_auto','SalesBot-Daily','SalesBot-TestNight','SalesBot-Monthly','gmail sales importer','Sevens-Test-gmail','Sevens-Test-late','Sevens-Test-summary','Sevens-Assistant-Test')) {
     $task = schtasks.exe /query /TN $name /XML 2>$null
     if ($LASTEXITCODE -eq 0) {
         $xml = [xml]($task -join [Environment]::NewLine)
@@ -11,7 +11,13 @@ foreach ($name in @('SalesBot-Daily','SalesBot-TestNight','SalesBot-Monthly','gm
     }
 }
 function Register-OfficeJob($Name,$Action,$Trigger) {
-    $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
+    $limit = switch ($Name) {
+        'Intake' { [TimeSpan]::Zero }
+        'sales' { [TimeSpan]::FromMinutes(165) }
+        'settlement' { [TimeSpan]::FromMinutes(60) }
+        default { [TimeSpan]::FromMinutes(15) }
+    }
+    $settings=New-ScheduledTaskSettingsSet -ExecutionTimeLimit $limit -MultipleInstances IgnoreNew
     Register-ScheduledTask -TaskName "Sevens-$Name" -Action $Action -Trigger $Trigger -Settings $settings -User $env:USERNAME
 }
 Register-OfficeJob 'Intake' (New-ScheduledTaskAction -Execute "$PSScriptRoot\start_intake.bat") (New-ScheduledTaskTrigger -AtLogOn)

@@ -1,45 +1,36 @@
 """Read-only Gmail collection and private summary. Late reports retry separately."""
 
 import argparse
-from datetime import date, datetime
+import time
+from datetime import date, datetime, timedelta
+from operations.alerts import send, incident, check_gmail
 
 from office import EATS, gmail
 from operations.eats import daily
-from operations.jobs import TEST, lock, execute
+from operations.jobs import lock, execute
 
 
 def notify(day):
-    import requests
+    from operations.assistant import summary
 
-    from intake.config import BOT_CONFIG
-    from operations.assistant import ADMIN, summary
+    if not send(summary(day)):
+        raise RuntimeError("Summary delivery failed")
 
-    if not TEST:
-        from sales.bot.notify import telegram
 
-        if not telegram(summary(day)):
-            raise RuntimeError("Production notification not sent")
-        return
-    if (
-        not ADMIN.is_file()
-        or not TEST
-        or len(BOT_CONFIG) != 1
-        or BOT_CONFIG[0]["brand"] != "unassigned"
-    ):
-        print("Summary skipped: private test chat not paired")
-        return
-    try:
-        response = requests.post(
-            "https://api.telegram.org/bot" + BOT_CONFIG[0]["token"] + "/sendMessage",
-            data=dict(
-                chat_id=ADMIN.read_text().strip(), text="SEVENS • TEST\n" + summary(day)
-            ),
-            timeout=25,
-        )
-    except requests.RequestException:
-        raise RuntimeError("Telegram notification unavailable") from None
-    if not response.ok:
-        raise RuntimeError("Telegram rejected summary")
+def run_portal(job):
+    # Only retry the initial memory check. Never repeat a partial export.
+    from sales.bot.resources import check_memory
+
+    for attempt in range(3):
+        try:
+            check_memory()
+            break
+        except MemoryError:
+            if attempt == 2:
+                raise
+            print("Memory low. Waiting 60 seconds before checking again.", flush=True)
+            time.sleep(60)
+    execute(job)
 
 
 def main():
@@ -50,35 +41,47 @@ def main():
     mode = parser.parse_args().mode
     print(datetime.now().isoformat(), mode, flush=True)
     day = date.today().isoformat()
-    if mode == "sales":
-        execute("sales")
-        return
-    if mode == "settlement":
-        if 5 <= date.today().day <= 10:
-            from sales.bot.notify import telegram
-
-            try:
-                execute("monthly")
-            except Exception:
-                if not TEST:
-                    telegram(
-                        "Settlement incomplete. Check the latest workbook and portal logins."
-                    )
-                raise
-        return
     if mode == "summary":
         notify(day)
         return
-    with lock("gmail"):
-        before = daily(EATS, day)
-        if mode == "late" and len(before) == 2:
-            print("Both reports present")
-            return
-        gmail()
-        after = daily(EATS, day)
-        print("Awaiting", sorted({"sevens", "kuro_kare"} - after.keys()))
+    if mode == "settlement" and not 5 <= date.today().day <= 10:
+        return
+    job = {"sales": "Delivery", "settlement": "Statements"}.get(mode, "Gmail")
+    period = (
+        (date.today().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+        if mode == "settlement"
+        else day
+    )
+    try:
+        if mode in ("sales", "settlement"):
+            run_portal("monthly" if mode == "settlement" else "sales")
+        else:
+            with lock("gmail"):
+                before = daily(EATS, day)
+                if mode == "late" and all(
+                    before.get(k, {}).get("status") == "ok"
+                    for k in ("sevens", "kuro_kare")
+                ):
+                    after = before
+                else:
+                    gmail()
+                    after = daily(EATS, day)
+    except Exception as exc:
+        action = {
+            "Delivery": "Check portal sign-in, verification and posting logs.",
+            "Statements": "Check platform logins and settlement workbook.",
+            "Gmail": "Check Gmail sign-in and the import log.",
+        }[job]
+        if isinstance(exc, MemoryError):
+            action = "Low memory. Close unused apps before retrying."
+        incident(job, period, type(exc).__name__ + " · " + action)
+        raise
+    if job == "Gmail":
+        check_gmail(day, after, mode == "late")
         if mode == "late" and before.keys() != after.keys():
             notify(day)
+    else:
+        incident(job, period)
 
 
 if __name__ == "__main__":

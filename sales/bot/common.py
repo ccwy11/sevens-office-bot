@@ -48,6 +48,8 @@ def num(s):
 
 def open_browser(profile, headed):
     """Persistent Chromium profile — the saved login survives between runs."""
+    from .resources import check_memory
+    check_memory()
     from playwright.sync_api import sync_playwright
     path = config.PROFILES_DIR / profile
     if not path.exists():

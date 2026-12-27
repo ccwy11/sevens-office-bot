@@ -30,4 +30,5 @@ def parse_bot_config():
             })
     return bots
 
+PRODUCTION_BRANDS = ("sevens", "kuro_kare", "meat_devil_klb")
 BOT_CONFIG = parse_bot_config()

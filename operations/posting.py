@@ -62,11 +62,18 @@ def sync(root):
     from operations.eats import daily
     from datetime import date, timedelta
 
+    import os
+
+    first = date.fromisoformat(os.environ["LIVE_FROM"])
     conn = connect()
     try:
         for n in range(5):
             day = str(date.today() - timedelta(days=n))
+            if date.fromisoformat(day) < first:
+                break
             for r in daily(root, day).values():
+                if r.get("start") != day or r.get("end") != day:
+                    raise ValueError("Unexpected Eats365 period")
                 with conn, conn.cursor() as cur:
                     result = post(cur, r)
                 print(day, r["brand"], result)

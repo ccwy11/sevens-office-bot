@@ -34,6 +34,11 @@ def main():
 
         with lock("gmail"):
             gmail()
+            from operations.alerts import check_gmail
+            from operations.eats import daily
+
+            day = date.today().isoformat()
+            check_gmail(day, daily(EATS, day), False)
     elif args.job == "report":
         from operations.eats import daily
 

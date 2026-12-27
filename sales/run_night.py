@@ -23,6 +23,12 @@ def push_pending():
     rows = [r for r in ledger.load() if ledger.needs_push(r)]
     bad = [r for r in rows if ledger.bad_date(r)]
     rows = [r for r in rows if not ledger.bad_date(r)]
+    if config.env("OFFICE_MODE") == "production":
+        first = config.env("LIVE_FROM")
+        if not first:
+            raise RuntimeError("Missing launch date")
+        rows = [r for r in rows if first <= r["date"] <= datetime.now().date().isoformat()
+                and r["status"] in ledger.GOOD and r["sales"] not in ("", None)]
     if not rows:
         return [], bad
     results = neon.push(rows)

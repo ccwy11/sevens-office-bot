@@ -12,6 +12,7 @@ import re
 from datetime import date, datetime
 
 from . import config
+from .resources import close_browser
 from .common import (FeedRecorder, click_button, email_code,
                      interactive, log, num, open_browser, risk_screen, shot,
                      visible)
@@ -296,8 +297,7 @@ def collect(headed=False, on_result=None):
             rec.save("foodpanda")
         except Exception:
             pass
-        ctx.close()
-        pw.stop()
+        close_browser(pw, ctx)
     return out
 
 
@@ -330,5 +330,4 @@ def login_status(headed=True, try_login=False):
             return [(ok, f"Foodpanda: {why}")]
         return [(False, "Foodpanda: LOGGED OUT (run check.py --login)")]
     finally:
-        ctx.close()
-        pw.stop()
+        close_browser(pw, ctx)

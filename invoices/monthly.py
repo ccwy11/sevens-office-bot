@@ -1,5 +1,6 @@
 """Monthly statements. Each download attempt has its own immutable source directory."""
 
+from sales.bot.resources import close_browser
 from sales.bot import keeta, panda, config
 from sales.bot.common import open_browser, slug, shot, risk_screen
 import calendar
@@ -216,10 +217,7 @@ def keeta_download(month, out):
         except Exception as e:
             check(False, f"Keeta {name}: {type(e).__name__}: {str(e)[:200]}")
         finally:
-            if ctx:
-                ctx.close()
-            if pw:
-                pw.stop()
+            close_browser(pw, ctx)
     if len(shops) == 2:
         check(
             len(set(shops.values())) == 2,
@@ -370,10 +368,7 @@ def panda_download(month, out):
     except Exception as e:
         check(False, f"Foodpanda: {type(e).__name__}: {str(e)[:200]}")
     finally:
-        if ctx:
-            ctx.close()
-        if pw:
-            pw.stop()
+        close_browser(pw, ctx)
 
 
 def panda_invoice_dates(month):

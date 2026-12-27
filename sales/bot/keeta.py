@@ -10,6 +10,7 @@ import time
 from datetime import date, datetime, timedelta
 
 from . import config
+from .resources import close_browser
 from .common import (FeedRecorder, body_text, click_button, email_code,
                      hhmm_today, log, num, open_browser, risk_screen, shot,
                      slug, visible)
@@ -153,8 +154,7 @@ def read_once(acc, headed):
             rec.save(f"keeta_{slug(acc['brand'])}")
         except Exception:
             pass
-        ctx.close()
-        pw.stop()
+        close_browser(pw, ctx)
 
 
 def collect(headed=False, once=False, on_result=None):
@@ -234,6 +234,5 @@ def login_status(headed=True, try_login=False):
         except Exception as e:
             res.append((False, f"Keeta {acc['brand']}: {e}"))
         finally:
-            ctx.close()
-            pw.stop()
+            close_browser(pw, ctx)
     return res

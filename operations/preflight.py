@@ -4,7 +4,7 @@ import os
 import sys
 from urllib.parse import urlsplit
 from office import DATA, ROOT
-from intake.config import BOT_CONFIG
+from intake.config import BOT_CONFIG, PRODUCTION_BRANDS
 from sales.bot import config, ledger
 
 
@@ -47,14 +47,16 @@ def checks(production=False):
         return
     yield (
         "configured production bots",
-        all(brands.count(k) == 1 for k in ("kuro_kare", "sevens")),
+        sorted(brands) == sorted(PRODUCTION_BRANDS)
+        and len({b["token"] for b in BOT_CONFIG if b["token"]}) == len(PRODUCTION_BRANDS),
     )
     for key, role in [
         ("INTAKE_DATABASE_URL", "office_intake"),
         ("SALES_DATABASE_URL", "office_sales"),
     ]:
         yield role + " login configured", urlsplit(os.getenv(key, "")).username == role
-    for brand in ("SEVENS", "KURO_KARE"):
+    for code in PRODUCTION_BRANDS:
+        brand = code.upper()
         yield (
             brand + " staff allow-list",
             all(
