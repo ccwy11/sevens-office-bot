@@ -27,3 +27,4 @@ Run these commands from the project directory in PowerShell. Tests with historic
 ```
 
 The first command prints WAIT until a private Telegram account is paired. A successful import does not mean both reports arrived. Check dates and any review flags. Test receipts and portal results stay outside production posting.
+# sevens-office-bot
